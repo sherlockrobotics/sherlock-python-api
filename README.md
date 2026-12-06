@@ -69,6 +69,24 @@ Keyword-only options: `request_timeout` (seconds, default `30.0`), `max_retries`
 (default `3`, applied to connection errors and 502/503/504 on GET and DELETE),
 and `session` to supply your own `requests.Session`.
 
+## Annotations
+
+Annotations are shapes drawn on top of an uploaded image. A distance annotation
+is a line between two points, in image pixel coordinates. Only the name and the
+coordinates are required; colours (`"#RRGGBBAA"`) and sizes default to an opaque
+yellow line, 2 px thick, with 10 px end markers.
+
+```python
+from sherlock_api import CreateDistanceAnnotationRequest
+
+annotation = client.post_annotation_distance(
+    image["id"],
+    CreateDistanceAnnotationRequest("gap", 20, 20, 40, 40, line_color="#FF0000FF"),
+)
+
+client.delete_annotation(image["id"], annotation["id"])
+```
+
 ## Modal dialogs
 
 `post_modal` returns a modal id; `get_modal` long-polls for the operator's
@@ -120,6 +138,7 @@ on the `sherlock_api.client` logger rather than raised — it is fire-and-forget
 | Images | `get_image`, `get_images_for_batch`, `post_image`, `upload_image`, `upload_image_with_measurement`, `upload_image_with_measurements` |
 | Logs | `get_log`, `post_log`, `log_{case,batch,image}_{error,warning,info}` |
 | Measurements | `get_measurement`, `post_measurement`, `delete_measurement` |
+| Annotations | `post_annotation_distance`, `delete_annotation` |
 | Processes | `get_process_state`, `is_process_running`, `get_env_state`, `get_env_vars`, `post_modal`, `get_modal`, `delete_modal`, `post_notification` |
 
 Methods returning JSON return the parsed `dict` or `list` from the server as-is.

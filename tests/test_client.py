@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import json
 import logging
 
 import pytest
@@ -10,6 +11,7 @@ import responses
 from PIL import Image
 
 from sherlock_api import (
+    CreateDistanceAnnotationRequest,
     CreateNotificationRequest,
     CreateProcessModalDialogRequest,
     DecisionClass,
@@ -251,6 +253,40 @@ def test_upload_image_with_measurements_returns_image_and_measurements(client):
 def test_delete_measurement_expects_204(client):
     responses.add(responses.DELETE, f"{BASE_URL}/measurement/m1", status=204)
     assert client.delete_measurement("m1") is None
+
+
+# ----------------------------------------------------------------------
+# Annotations
+# ----------------------------------------------------------------------
+
+
+@responses.activate
+def test_post_annotation_distance_posts_to_the_image(client):
+    responses.add(
+        responses.POST,
+        f"{BASE_URL}/image/img-1/annotation/distance",
+        status=201,
+        json={"id": "a1", "name": "beep"},
+    )
+    annotation = CreateDistanceAnnotationRequest("beep", 20, 20, 40, 40)
+
+    result = client.post_annotation_distance("img-1", annotation)
+
+    assert result == {"id": "a1", "name": "beep"}
+    assert json.loads(responses.calls[0].request.body) == annotation.to_dict()
+
+
+@responses.activate
+def test_delete_annotation_expects_204(client):
+    responses.add(responses.DELETE, f"{BASE_URL}/image/img-1/annotation/a1", status=204)
+    assert client.delete_annotation("img-1", "a1") is None
+
+
+@responses.activate
+def test_delete_annotation_raises_when_not_found(client):
+    responses.add(responses.DELETE, f"{BASE_URL}/image/img-1/annotation/a1", status=404)
+    with pytest.raises(SherlockNotFoundError):
+        client.delete_annotation("img-1", "a1")
 
 
 # ----------------------------------------------------------------------

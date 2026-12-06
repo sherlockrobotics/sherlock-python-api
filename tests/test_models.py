@@ -11,6 +11,7 @@ from sherlock_api import (
     CreateBatchRequest,
     CreateCaseLogRequest,
     CreateCaseRequest,
+    CreateDistanceAnnotationRequest,
     CreateImageLogRequest,
     CreateImageRequest,
     CreateMeasurementRequest,
@@ -81,6 +82,50 @@ def test_measurement_stringifies_numbers(value, expected):
         "key": "width",
         "value": expected,
     }
+
+
+def test_distance_annotation_defaults_match_the_documented_body():
+    req = CreateDistanceAnnotationRequest("beep", 20.0, 20.0, 40.0, 40.0)
+    assert req.to_dict() == {
+        "name": "beep",
+        "x1": 20.0,
+        "y1": 20.0,
+        "x2": 40.0,
+        "y2": 40.0,
+        "line_color": "#FFFF00FF",
+        "line_thickness": 2,
+        "head_color": "#FFFF00FF",
+        "head_length": 10,
+        "head_thickness": 2,
+        "tail_color": "#FFFF00FF",
+        "tail_length": 10,
+        "tail_thickness": 2,
+    }
+
+
+def test_distance_annotation_sends_integer_coordinates_as_floats():
+    payload = CreateDistanceAnnotationRequest("d", 1, 2, 3, 4).to_dict()
+    for key in ("x1", "y1", "x2", "y2"):
+        assert isinstance(payload[key], float)
+
+
+def test_distance_annotation_passes_styling_through():
+    req = CreateDistanceAnnotationRequest(
+        "d",
+        0,
+        0,
+        1,
+        1,
+        line_color="#FF0000FF",
+        line_thickness=5,
+        head_length=0,
+        tail_color="#00FF0080",
+    )
+    payload = req.to_dict()
+    assert payload["line_color"] == "#FF0000FF"
+    assert payload["line_thickness"] == 5
+    assert payload["head_length"] == 0
+    assert payload["tail_color"] == "#00FF0080"
 
 
 def test_modal_request_keys_message_by_language():

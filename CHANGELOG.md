@@ -3,6 +3,17 @@
 All notable changes to this project are documented here. This project adheres
 to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-06
+
+### Added
+
+- Image annotations: `post_annotation_distance(image_id, annotation)` draws a
+  distance annotation and returns it; `delete_annotation(image_id, annotation_id)`
+  removes one and raises `SherlockNotFoundError` if it does not exist.
+- `sherlock_api.annotations` with the `CreateDistanceAnnotationRequest` model,
+  the `CreateAnnotationRequest` alias and `DEFAULT_ANNOTATION_COLOR`. Styling
+  fields default to an opaque yellow line, 2 px thick, with 10 px end markers.
+
 ## [0.1.0] - 2026-09-19
 
 First packaged release. The code previously lived as loose top-level modules

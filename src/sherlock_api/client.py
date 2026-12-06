@@ -13,6 +13,7 @@ from PIL import Image
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
+from .annotations import CreateDistanceAnnotationRequest
 from .batches import CreateBatchRequest
 from .cases import CreateCaseRequest
 from .exceptions import (
@@ -490,6 +491,37 @@ class SherlockAPIClient:
     def delete_measurement(self, measurement_id: str) -> None:
         """Delete a measurement."""
         self._request("DELETE", f"/measurement/{measurement_id}", expected=(204,))
+
+    # ------------------------------------------------------------------
+    # Annotations
+    # ------------------------------------------------------------------
+
+    def post_annotation_distance(
+        self, image_id: str, annotation: CreateDistanceAnnotationRequest
+    ) -> JSONDict:
+        """Draw a distance annotation on an image.
+
+        Returns:
+            The created annotation object.
+        """
+        return _as_object(
+            self._request(
+                "POST",
+                f"/image/{image_id}/annotation/distance",
+                expected=(201,),
+                json=annotation.to_dict(),
+            )
+        )
+
+    def delete_annotation(self, image_id: str, annotation_id: str) -> None:
+        """Delete an annotation from an image.
+
+        Raises:
+            SherlockNotFoundError: If the image has no such annotation.
+        """
+        self._request(
+            "DELETE", f"/image/{image_id}/annotation/{annotation_id}", expected=(204,)
+        )
 
     # ------------------------------------------------------------------
     # Processes

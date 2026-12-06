@@ -19,6 +19,11 @@ from __future__ import annotations
 import logging
 from importlib.metadata import PackageNotFoundError, version
 
+from .annotations import (
+    DEFAULT_ANNOTATION_COLOR,
+    CreateAnnotationRequest,
+    CreateDistanceAnnotationRequest,
+)
 from .batches import CreateBatchRequest
 from .cases import CreateCaseRequest, RobotPlatform
 from .client import DEFAULT_TIMEOUT, DEFAULT_URL, SherlockAPIClient
@@ -90,6 +95,10 @@ __all__ = [
     "CreateImageLogRequest",
     # Measurements
     "CreateMeasurementRequest",
+    # Annotations
+    "DEFAULT_ANNOTATION_COLOR",
+    "CreateDistanceAnnotationRequest",
+    "CreateAnnotationRequest",
     # Processes
     "ProcessState",
     "DialogType",
