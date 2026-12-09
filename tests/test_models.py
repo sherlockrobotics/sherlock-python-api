@@ -7,6 +7,7 @@ import base64
 import pytest
 
 from sherlock_api import (
+    CreateAreaAnnotationRequest,
     CreateBatchLogRequest,
     CreateBatchRequest,
     CreateCaseLogRequest,
@@ -126,6 +127,49 @@ def test_distance_annotation_passes_styling_through():
     assert payload["line_thickness"] == 5
     assert payload["head_length"] == 0
     assert payload["tail_color"] == "#00FF0080"
+
+
+def test_area_annotation_defaults_match_the_documented_body():
+    req = CreateAreaAnnotationRequest("beep", 20.0, 20.0, 40.0, 40.0)
+    assert req.to_dict() == {
+        "name": "beep",
+        "x1": 20.0,
+        "y1": 20.0,
+        "x2": 40.0,
+        "y2": 40.0,
+        "line_color": "#FFFF00FF",
+        "line_thickness": 2,
+        "head_color": "#FFFF00FF",
+        "head_length": 10,
+        "head_thickness": 2,
+        "tail_color": "#FFFF00FF",
+        "tail_length": 10,
+        "tail_thickness": 2,
+        "fill_color": "#FF0000FF",
+        "corner_color": "#FF0000FF",
+        "corner_radius": 0,
+        "selected_corner_color": "#FF0000FF",
+        "selected_line_color": "#FF0000FF",
+        "selected_fill_color": "#FF0000FF",
+    }
+
+
+def test_area_annotation_passes_styling_through():
+    req = CreateAreaAnnotationRequest(
+        "a", 0, 0, 10, 10, line_color="#00FF00FF", fill_color="#FF000033", corner_radius=4
+    )
+    payload = req.to_dict()
+    assert payload["x2"] == 10.0
+    assert isinstance(payload["x2"], float)
+    assert payload["line_color"] == "#00FF00FF"
+    assert payload["fill_color"] == "#FF000033"
+    assert payload["corner_radius"] == 4
+
+
+def test_distance_annotation_has_no_area_fields():
+    payload = CreateDistanceAnnotationRequest("d", 0, 0, 1, 1).to_dict()
+    assert "fill_color" not in payload
+    assert len(payload) == 13
 
 
 def test_modal_request_keys_message_by_language():

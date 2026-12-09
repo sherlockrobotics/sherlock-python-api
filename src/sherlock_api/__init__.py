@@ -21,7 +21,9 @@ from importlib.metadata import PackageNotFoundError, version
 
 from .annotations import (
     DEFAULT_ANNOTATION_COLOR,
+    DEFAULT_AREA_COLOR,
     CreateAnnotationRequest,
+    CreateAreaAnnotationRequest,
     CreateDistanceAnnotationRequest,
 )
 from .batches import CreateBatchRequest
@@ -97,7 +99,9 @@ __all__ = [
     "CreateMeasurementRequest",
     # Annotations
     "DEFAULT_ANNOTATION_COLOR",
+    "DEFAULT_AREA_COLOR",
     "CreateDistanceAnnotationRequest",
+    "CreateAreaAnnotationRequest",
     "CreateAnnotationRequest",
     # Processes
     "ProcessState",

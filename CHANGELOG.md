@@ -3,6 +3,19 @@
 All notable changes to this project are documented here. This project adheres
 to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-20
+
+### Added
+
+- Rectangular area annotations: `post_annotation_area(image_id, annotation)`
+  draws one and returns it. The new `CreateAreaAnnotationRequest` model has the
+  fields of `CreateDistanceAnnotationRequest` plus `fill_color`, `corner_color`,
+  `corner_radius` and the `selected_*` colours, which default to
+  `DEFAULT_AREA_COLOR` (opaque red). Remove one with `delete_annotation`, as for
+  distance annotations.
+- `CreateAnnotationRequest` is now `CreateDistanceAnnotationRequest |
+  CreateAreaAnnotationRequest`.
+
 ## [0.2.0] - 2026-12-06
 
 ### Added

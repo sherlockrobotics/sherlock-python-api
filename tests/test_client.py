@@ -11,6 +11,7 @@ import responses
 from PIL import Image
 
 from sherlock_api import (
+    CreateAreaAnnotationRequest,
     CreateDistanceAnnotationRequest,
     CreateNotificationRequest,
     CreateProcessModalDialogRequest,
@@ -274,6 +275,33 @@ def test_post_annotation_distance_posts_to_the_image(client):
 
     assert result == {"id": "a1", "name": "beep"}
     assert json.loads(responses.calls[0].request.body) == annotation.to_dict()
+
+
+@responses.activate
+def test_post_annotation_area_posts_to_the_image(client):
+    responses.add(
+        responses.POST,
+        f"{BASE_URL}/image/img-1/annotation/area",
+        status=201,
+        json={"id": "a2", "name": "box"},
+    )
+    annotation = CreateAreaAnnotationRequest(
+        "box", 20, 20, 40, 40, fill_color="#FF000033"
+    )
+
+    result = client.post_annotation_area("img-1", annotation)
+
+    assert result == {"id": "a2", "name": "box"}
+    assert json.loads(responses.calls[0].request.body) == annotation.to_dict()
+
+
+@responses.activate
+def test_post_annotation_area_raises_on_server_error(client):
+    responses.add(responses.POST, f"{BASE_URL}/image/img-1/annotation/area", status=500)
+    with pytest.raises(SherlockServerError):
+        client.post_annotation_area(
+            "img-1", CreateAreaAnnotationRequest("box", 0, 0, 1, 1)
+        )
 
 
 @responses.activate

@@ -13,7 +13,7 @@ from PIL import Image
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
-from .annotations import CreateDistanceAnnotationRequest
+from .annotations import CreateAreaAnnotationRequest, CreateDistanceAnnotationRequest
 from .batches import CreateBatchRequest
 from .cases import CreateCaseRequest
 from .exceptions import (
@@ -508,6 +508,23 @@ class SherlockAPIClient:
             self._request(
                 "POST",
                 f"/image/{image_id}/annotation/distance",
+                expected=(201,),
+                json=annotation.to_dict(),
+            )
+        )
+
+    def post_annotation_area(
+        self, image_id: str, annotation: CreateAreaAnnotationRequest
+    ) -> JSONDict:
+        """Draw a rectangular area annotation on an image.
+
+        Returns:
+            The created annotation object.
+        """
+        return _as_object(
+            self._request(
+                "POST",
+                f"/image/{image_id}/annotation/area",
                 expected=(201,),
                 json=annotation.to_dict(),
             )
